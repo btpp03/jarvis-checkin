@@ -1,0 +1,27 @@
+name: jarvis-checkin
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "5 16 * * *" # 00:05 北京时间（UTC+8）
+
+concurrency:
+  group: jarvis-checkin
+  cancel-in-progress: false
+
+jobs:
+  checkin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: deps
+        run: pip install --quiet pynacl
+      - name: checkin
+        env:
+          JARVIS_REFRESH_TOKEN: ${{ secrets.JARVIS_REFRESH_TOKEN }}
+          GH_PAT: ${{ secrets.GH_PAT }}
+        run: python checkin.py
